@@ -19,7 +19,13 @@ jobs:
       - name: Build AU / VST3 / Standalone
         run: cmake --build build --config Release -- -quiet
       - name: Installer (.pkg)
-        run: sh plugin/installer/make_pkg.sh build/Shimmers_artefacts/Release 1.0.${{ github.run_number }} Shimmers-macOS.pkg
+        run: |
+          set -o pipefail
+          if ! sh -x plugin/installer/make_pkg.sh build/Shimmers_artefacts/Release 1.0.${{ github.run_number }} Shimmers-macOS.pkg 2>&1 | tee pkg.log; then
+            { tail -n 30 pkg.log; echo "--- artefacts:"; find build/Shimmers_artefacts -maxdepth 3 | head -20; } > err.txt
+            echo "::error title=pkg::$(sed -e ':a' -e 'N' -e '$!ba' -e 's/%/%25/g' -e 's/\n/%0A/g' err.txt)"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: mac
