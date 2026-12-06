@@ -31,12 +31,12 @@ Computer keys: `A`–`K` play notes, `Z` / `X` change octave, `Space` strums.
 cmake -S plugin -B build -G Xcode
 cmake --build build --config Release
 ```
-Every push to `main` that touches the plugin builds it with GitHub Actions and publishes a release:
+Every push to `main` that touches the plugin builds it with GitHub Actions and publishes a release with installers:
 
-- **macOS** (Apple Silicon + Intel, AU / VST3 / Standalone): https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-macOS-universal.zip
-- **Windows** (x64, VST3 / Standalone): https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-Windows-x64.zip
+- **macOS** (Apple Silicon + Intel, AU / VST3 / Standalone): https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-macOS.pkg
+- **Windows** (x64, VST3 / Standalone): https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-Windows-Setup.exe
 
-The builds are not signed or notarized; `INSTALL-macOS.txt` / `INSTALL-Windows.txt` in each zip say how to get past the first-launch warning.
+The installers are not signed or notarized. On a Mac, if it is blocked: System Settings → Privacy & Security → Open Anyway. On Windows: More info → Run anyway.
 
 **iPhone / iPad AUv3 (for AUM):**
 ```

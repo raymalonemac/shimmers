@@ -18,18 +18,12 @@ jobs:
         run: cmake -S plugin -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
       - name: Build AU / VST3 / Standalone
         run: cmake --build build --config Release -- -quiet
-      - name: Package
-        run: |
-          mkdir -p dist
-          cp -R build/Shimmers_artefacts/Release/AU/Shimmers.component dist/
-          cp -R build/Shimmers_artefacts/Release/VST3/Shimmers.vst3 dist/
-          cp -R build/Shimmers_artefacts/Release/Standalone/Shimmers.app dist/
-          cp plugin/INSTALL-macOS.txt dist/
-          cd dist && zip -qry ../Shimmers-macOS-universal.zip .
+      - name: Installer (.pkg)
+        run: sh plugin/installer/make_pkg.sh build/Shimmers_artefacts/Release 1.0.${{ github.run_number }} Shimmers-macOS.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: Shimmers-macOS-universal.zip
+          path: Shimmers-macOS.pkg
 
   windows:
     runs-on: windows-latest
@@ -39,18 +33,16 @@ jobs:
         run: cmake -S plugin -B build -A x64
       - name: Build VST3 / Standalone
         run: cmake --build build --config Release
-      - name: Package
+      - name: Installer (Setup.exe)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item -Recurse build/Shimmers_artefacts/Release/VST3/Shimmers.vst3 dist/
-          Copy-Item build/Shimmers_artefacts/Release/Standalone/Shimmers.exe dist/
-          Copy-Item plugin/INSTALL-Windows.txt dist/
-          Compress-Archive -Path dist/* -DestinationPath Shimmers-Windows-x64.zip
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DVersion=1.0.${{ github.run_number }}" "/DSrc=$PWD\build\Shimmers_artefacts\Release" "/DOut=$PWD" plugin\installer\shimmers.iss
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: Shimmers-Windows-x64.zip
+          path: Shimmers-Windows-Setup.exe
 
   ios-compile-check:
     # Builds the AUv3 without signing, to prove it compiles. Installing on a
@@ -83,9 +75,9 @@ jobs:
           make_latest: true
           body: |
             Shimmers plugin builds.
-            - macOS (Apple Silicon + Intel): AU, VST3 and standalone app. Not notarized: see INSTALL-macOS.txt in the zip.
-            - Windows x64: VST3 and standalone app.
+            - **macOS** (Apple Silicon + Intel): AU, VST3 and standalone app. The installer is not notarized: if macOS blocks it, open System Settings → Privacy & Security and click "Open Anyway".
+            - **Windows** x64: VST3 and standalone app. If SmartScreen warns, click "More info" → "Run anyway".
             The iPhone / iPad AUv3 is built from source in Xcode (see README).
           files: |
-            dl/Shimmers-macOS-universal.zip
-            dl/Shimmers-Windows-x64.zip
+            dl/Shimmers-macOS.pkg
+            dl/Shimmers-Windows-Setup.exe
