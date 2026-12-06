@@ -1,0 +1,91 @@
+name: Plugin build
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'plugin/**', 'core/**', '.github/workflows/plugin.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S plugin -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build AU / VST3 / Standalone
+        run: cmake --build build --config Release -- -quiet
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp -R build/Shimmers_artefacts/Release/AU/Shimmers.component dist/
+          cp -R build/Shimmers_artefacts/Release/VST3/Shimmers.vst3 dist/
+          cp -R build/Shimmers_artefacts/Release/Standalone/Shimmers.app dist/
+          cp plugin/INSTALL-macOS.txt dist/
+          cd dist && zip -qry ../Shimmers-macOS-universal.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: Shimmers-macOS-universal.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S plugin -B build -A x64
+      - name: Build VST3 / Standalone
+        run: cmake --build build --config Release
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse build/Shimmers_artefacts/Release/VST3/Shimmers.vst3 dist/
+          Copy-Item build/Shimmers_artefacts/Release/Standalone/Shimmers.exe dist/
+          Copy-Item plugin/INSTALL-Windows.txt dist/
+          Compress-Archive -Path dist/* -DestinationPath Shimmers-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Shimmers-Windows-x64.zip
+
+  ios-compile-check:
+    # Builds the AUv3 without signing, to prove it compiles. Installing on a
+    # device needs your Apple ID signing in Xcode (see README).
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (iOS)
+        run: cmake -S plugin -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+      - name: Build AUv3 (unsigned)
+        run: >
+          cmake --build build-ios --config Release --
+          -sdk iphoneos -quiet
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+  release:
+    # Publishes the downloads that the landing page links to
+    # (releases/latest/download/...).
+    needs: [ macos, windows ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Shimmers 1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Shimmers plugin builds.
+            - macOS (Apple Silicon + Intel): AU, VST3 and standalone app. Not notarized: see INSTALL-macOS.txt in the zip.
+            - Windows x64: VST3 and standalone app.
+            The iPhone / iPad AUv3 is built from source in Xcode (see README).
+          files: |
+            dl/Shimmers-macOS-universal.zip
+            dl/Shimmers-Windows-x64.zip
