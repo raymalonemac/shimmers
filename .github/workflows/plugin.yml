@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Configure
@@ -30,7 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S plugin -B build -A x64
+        # ClangCL: the Rings / stmlib sources use GCC-style attributes.
+        run: cmake -S plugin -B build -A x64 -T ClangCL
       - name: Build VST3 / Standalone
         run: cmake --build build --config Release
       - name: Installer (Setup.exe)
@@ -47,7 +48,7 @@ jobs:
   ios-compile-check:
     # Builds the AUv3 without signing, to prove it compiles. Installing on a
     # device needs your Apple ID signing in Xcode (see README).
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Configure (iOS)

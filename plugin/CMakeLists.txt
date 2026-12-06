@@ -74,7 +74,8 @@ set(CORE_SOURCES
     ${CORE}/stmlib/dsp/units.cc
     ${CORE}/stmlib/utils/random.cc)
 # TEST makes stmlib use portable C++ instead of ARM assembly.
-set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_DEFINITIONS TEST=1)
+# _USE_MATH_DEFINES gives M_PI on Windows.
+set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_DEFINITIONS "TEST=1;_USE_MATH_DEFINES")
 
 target_sources(Shimmers PRIVATE
     Source/PluginProcessor.cpp
