@@ -13,7 +13,7 @@ def read(name, mode='r'):
 
 panel = 'data:image/jpeg;base64,' + base64.b64encode(read('panel.jpg', 'rb')).decode()
 wasm = base64.b64encode(read('shimmers.wasm', 'rb')).decode()
-style = read('style.css').replace('__PANEL__', panel) + read('extra.css')
+style = read('style.css').replace('__PANEL__', panel) + read('extra.css') + read('neu.css')
 app = (read('app.js')
        .replace("'__WASM__'", "'" + wasm + "'")
        .replace('__WORKLET__', json.dumps(read('worklet.js'))))

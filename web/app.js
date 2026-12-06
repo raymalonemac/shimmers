@@ -244,9 +244,9 @@ function sideKnob(label,o,color){
   renders.push(render);
 }
 
-sideKnob('VOLUME',pk('vol',{min:0,max:1,step:.01,fmt:pct,set:v=>{P.vol=v;post({t:'out',odd:P.odd,even:P.even,vol:P.vol,gain:P.inGain});}}),'#5ef2c8');
-sideKnob('MIC GAIN',pk('inGain',{min:0,max:4,step:.05,fmt:v=>'×'+v.toFixed(2),set:v=>{P.inGain=v;post({t:'out',odd:P.odd,even:P.even,vol:P.vol,gain:P.inGain});}}),'#38c6f0');
-sideKnob('LFO RATE',pk('lfo',{min:.02,max:8,step:.01,fmt:v=>v.toFixed(2)+' Hz',set:v=>{P.lfo=v;post({t:'lfo',hz:v});}}),'#a98bff');
+sideKnob('VOLUME',pk('vol',{min:0,max:1,step:.01,fmt:pct,set:v=>{P.vol=v;post({t:'out',odd:P.odd,even:P.even,vol:P.vol,gain:P.inGain});}}),'#16968c');
+sideKnob('MIC GAIN',pk('inGain',{min:0,max:4,step:.05,fmt:v=>'×'+v.toFixed(2),set:v=>{P.inGain=v;post({t:'out',odd:P.odd,even:P.even,vol:P.vol,gain:P.inGain});}}),'#1fa9c2');
+sideKnob('LFO RATE',pk('lfo',{min:.02,max:8,step:.01,fmt:v=>v.toFixed(2)+' Hz',set:v=>{P.lfo=v;post({t:'lfo',hz:v});}}),'#6a4fd6');
 
 $('strum').onclick=()=>strum();
 $('mic').onclick=()=>toggleMic();
@@ -286,7 +286,7 @@ function frame(){
   sctx.clearRect(0,0,W,H);
   if(analyser){if(!buf)buf=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(buf);
     let z=0;for(let i=1;i<buf.length/2;i++)if(buf[i-1]<0&&buf[i]>=0){z=i;break;}
-    sctx.strokeStyle='#5ef2c8';sctx.lineWidth=1.6*(devicePixelRatio||1);sctx.shadowColor='#5ef2c8';sctx.shadowBlur=6;sctx.beginPath();
+    sctx.strokeStyle='#6a4fd6';sctx.lineWidth=1.6*(devicePixelRatio||1);sctx.shadowColor='rgba(106,79,214,.35)';sctx.shadowBlur=4;sctx.beginPath();
     const N=Math.min(1024,buf.length-z);for(let i=0;i<N;i++){const x=i/N*W,y=H/2-buf[z+i]*H*.45;i?sctx.lineTo(x,y):sctx.moveTo(x,y);}sctx.stroke();sctx.shadowBlur=0;}
   // LEDs: poly / model colours; bonus models and string synth blink
   const blink=Math.floor(now/260)%2===0;
