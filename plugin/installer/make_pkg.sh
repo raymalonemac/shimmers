@@ -12,7 +12,8 @@ stage() {  # stage <name> <source bundle> <install dir>
   pkgbuild --analyze --root "$WORK/$1/root" "$WORK/$1/comp.plist"
   i=0
   while /usr/libexec/PlistBuddy -c "Print :$i" "$WORK/$1/comp.plist" >/dev/null 2>&1; do
-    /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" "$WORK/$1/comp.plist"
+    /usr/libexec/PlistBuddy -c "Delete :$i:BundleIsRelocatable" "$WORK/$1/comp.plist" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c "Add :$i:BundleIsRelocatable bool false" "$WORK/$1/comp.plist"
     i=$((i + 1))
   done
   pkgbuild --root "$WORK/$1/root" --component-plist "$WORK/$1/comp.plist" \
